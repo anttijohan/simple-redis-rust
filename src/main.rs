@@ -23,11 +23,6 @@ fn main() {
                 let mut reader  = BufReader::new(_stream);
 
                 loop {
-
-  
-                    println!("Received line: {}", line?);
-                    println!("Sent: PONG");
-                    
                     let mut buffer = vec![0; 256];
                     let     len    = reader.read(&mut buffer).unwrap();
 
@@ -39,6 +34,7 @@ fn main() {
                     let line = std::str::from_utf8(&buffer[..len]).unwrap();
                     
                     println!("Received: {}", line);
+                    println!("Sent: PONG");
                     reader.get_mut().write_all(b"+PONG\r\n").unwrap();
 
                 }
