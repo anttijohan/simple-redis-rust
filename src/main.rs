@@ -1,19 +1,11 @@
-#![allow(unused_imports)]
-//use std::net::TcpListener;
-//use std::net::TcpStream;
 use tokio::net::{
     TcpListener,
     TcpStream
 };
 use tokio::io::{
-    AsyncBufRead,
-    BufReader
+    AsyncReadExt,
+    AsyncWriteExt
 };
-//use std::io::BufRead;
-//use std::io::BufReader;
-use std::io::Read;
-use std::io::Write;
-
 
 #[tokio::main]
 async fn main() {
@@ -28,17 +20,15 @@ async fn main() {
         let stream = listener.accept().await;
 
         match stream {
-            Ok(mut _stream) => {
+            Ok((mut stream, _addr)) => {
                 // Read the stream
                 println!("accepted new connection");
 
                 tokio::spawn(async move {
-
-                    let mut reader = BufReader::new(_stream);
                     let mut buffer = [0; 1024];
                     loop {
                         
-                        let message_length = reader.read(&mut buffer).await.unwrap();
+                        let message_length = stream.read(&mut buffer).await.unwrap();
                         
                         if message_length == 0 {
                             println!("Connection closed");
@@ -48,7 +38,7 @@ async fn main() {
                         let line = std::str::from_utf8(&buffer[..message_length]).unwrap();
                         
                         println!("Received: {}", line);
-                        reader.get_mut().write_all(b"+PONG\r\n").await.unwrap();
+                        stream.write_all(b"+PONG\r\n").await.unwrap();
                         
                         println!("Sent: PONG");
                     }
