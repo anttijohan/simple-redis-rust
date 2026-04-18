@@ -1,6 +1,7 @@
 #![allow(unused_imports)]
 use std::net::TcpListener;
 use std::net::TcpStream;
+use std::io::BufRead;
 use std::io::BufReader;
 use std::io::Read;
 use std::io::Write;
@@ -19,19 +20,26 @@ fn main() {
                 // Read the stream
                 println!("accepted new connection");
 
+                let mut reader  = BufReader::new(_stream);
+
                 loop {
-                    let mut reader  = BufReader::new(_stream);
 
-                    for line in reader.lines() {
-                        println!("Received line: {}", line?);
-                        reader.get_mut().write_all(b"+PONG\r\n").unwrap();
-                        println!("Sent: PONG");
+  
+                    println!("Received line: {}", line?);
+                    println!("Sent: PONG");
+                    
+                    let mut buffer = vec![0; 256];
+                    let     len    = reader.read(&mut buffer).unwrap();
+
+                    if len == 0 {
+                        println!("Connection closed");
+                        break;
                     }
-                    // let mut bytes   = vec![0; 256];
-                    // let     len     = reader.read(&mut bytes).unwrap();
-                    // let     line    = std::str::from_utf8(&bytes[..len]).unwrap();
 
-                    // println!("Received: {}", line);
+                    let line = std::str::from_utf8(&buffer[..len]).unwrap();
+                    
+                    println!("Received: {}", line);
+                    reader.get_mut().write_all(b"+PONG\r\n").unwrap();
 
                 }
                 
