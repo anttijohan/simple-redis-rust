@@ -7,12 +7,10 @@ use tokio::net::{
 };
 use tokio::io::{
     AsyncBufRead,
+    AsyncReadExt,
+    AsyncWriteExt,
     BufReader
 };
-//use std::io::BufRead;
-//use std::io::BufReader;
-use std::io::Read;
-use std::io::Write;
 
 
 #[tokio::main]
@@ -25,16 +23,14 @@ async fn main() {
     
     loop {
 
-        let stream = listener.accept().await;
-
-        match stream {
-            Ok(mut _stream) => {
+        match listener.accept().await {
+            Ok((mut socket, _)) => {
                 // Read the stream
                 println!("accepted new connection");
 
                 tokio::spawn(async move {
 
-                    let mut reader = BufReader::new(_stream);
+                    let mut reader = BufReader::new(socket);
                     let mut buffer = [0; 1024];
                     loop {
                         
