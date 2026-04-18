@@ -19,15 +19,21 @@ fn main() {
                 // Read the stream
                 println!("accepted new connection");
 
-                let mut reader  = BufReader::new(_stream);
-                let mut bytes   = vec![0; 256];
-                let     len     = reader.read(&mut bytes).unwrap();
-                let     line    = std::str::from_utf8(&bytes[..len]).unwrap();
+                loop {
+                    let mut reader  = BufReader::new(_stream);
 
-                println!("Received: {}", line);
+                    for line in reader.lines() {
+                        println!("Received line: {}", line?);
+                        reader.get_mut().write_all(b"+PONG\r\n").unwrap();
+                        println!("Sent: PONG");
+                    }
+                    // let mut bytes   = vec![0; 256];
+                    // let     len     = reader.read(&mut bytes).unwrap();
+                    // let     line    = std::str::from_utf8(&bytes[..len]).unwrap();
 
-                reader.get_mut().write_all(b"+PONG\r\n").unwrap();
-                println!("Sent: PONG");
+                    // println!("Received: {}", line);
+
+                }
                 
             }
             Err(e) => {
