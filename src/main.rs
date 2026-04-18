@@ -2,6 +2,7 @@
 use std::net::TcpListener;
 use std::net::TcpStream;
 use std::io::BufReader;
+use std::io::Read;
 use std::io::Write;
 
 
@@ -21,11 +22,11 @@ fn main() {
                 let mut reader  = BufReader::new(_stream);
                 let mut bytes   = vec![0; 256];
                 let     len     = reader.read(&mut bytes).unwrap();
-                let     line    = std::str::from_utf8(&bytes[..len]);
+                let     line    = std::str::from_utf8(&bytes[..len]).unwrap();
 
                 println!("Received: {}", line);
 
-                _stream.write_all(b"+PONG\r\n").unwrap();
+                reader.get_mut().write_all(b"+PONG\r\n").unwrap();
                 println!("Sent: PONG");
                 
             }
