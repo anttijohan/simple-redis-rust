@@ -58,17 +58,14 @@ async fn main() {
                                                 println!("Received: ECHO");
                                                 if let RespBufferSplit::BulkString(echo_value) = contents[1] {
                                                     let echo_value_length = echo_value.len();
-                                                    // Create byte slice
-                                                    let bulk_string_header = [b'$', b'0' + echo_value_length as u8, b'\r', b'\n'];
-                                                    let bulk_string_footer = [b'\r', b'\n'];
+                                                    let bulk_string_header = format!("${}\r\n", echo_value_length);
+                                                    let bulk_string_footer = b"\r\n";
 
-                                                    // Get mutable reference to the TcpStream
                                                     let mutable_tcp_stream = reader.get_mut();
 
-                                                    // Write the bulk string to the socket
-                                                    mutable_tcp_stream.write(&bulk_string_header);
-                                                    mutable_tcp_stream.write(echo_value.as_bytes());
-                                                    mutable_tcp_stream.write(&bulk_string_footer);
+                                                    mutable_tcp_stream.write_all(bulk_string_header.as_bytes()).await.unwrap();
+                                                    mutable_tcp_stream.write_all(echo_value.as_bytes()).await.unwrap();
+                                                    mutable_tcp_stream.write_all(bulk_string_footer).await.unwrap();
                                                     mutable_tcp_stream.flush().await.unwrap();
 
                                                 }
@@ -102,5 +99,3 @@ async fn main() {
     }
 
 }
-
-
