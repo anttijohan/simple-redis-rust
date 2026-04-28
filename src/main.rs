@@ -66,9 +66,9 @@ async fn main() {
                                                     let mutable_tcp_stream = reader.get_mut();
 
                                                     // Write the bulk string to the socket
-                                                    mutable_tcp_stream.write(&bulk_string_header);
-                                                    mutable_tcp_stream.write(echo_value.as_bytes());
-                                                    mutable_tcp_stream.write(&bulk_string_footer);
+                                                    mutable_tcp_stream.write(&bulk_string_header).await.unwrap();
+                                                    mutable_tcp_stream.write(echo_value.as_bytes()).await.unwrap();
+                                                    mutable_tcp_stream.write(&bulk_string_footer).await.unwrap();
                                                     mutable_tcp_stream.flush().await.unwrap();
 
                                                 }
